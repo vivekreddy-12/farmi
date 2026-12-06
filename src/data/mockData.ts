@@ -12,7 +12,7 @@ export const DEFAULT_USER_PROFILE: UserProfile = {
   phone: '+91 9391216686',
   farmName: 'Miller Organic Field Station',
   location: 'Kansas City, MO (Zone 6A)',
-  avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=250',
+  avatar: '',
   isLoggedIn: true,
   memberSince: 'March 2024',
   kisanId: 'FARMIN-KISAN-9831',

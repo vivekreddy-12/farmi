@@ -22,7 +22,7 @@ export const PaymentMethodSelector: React.FC<PaymentMethodSelectorProps> = ({
   // UPI states
   const [upiOption, setUpiOption] = useState<'apps' | 'id' | 'qr'>('apps');
   const [selectedUpiApp, setSelectedUpiApp] = useState('Google Pay');
-  const [upiId, setUpiId] = useState('9391216686@ybl');
+  const [upiId, setUpiId] = useState('');
   const [isUpiVerified, setIsUpiVerified] = useState(true);
   const [qrCountdown, setQrCountdown] = useState(300);
   const [appLaunchToast, setAppLaunchToast] = useState<string | null>(null);

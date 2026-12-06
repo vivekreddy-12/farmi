@@ -51,7 +51,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     : [];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-4 bg-black/75 backdrop-blur-xs animate-fade-in-up">
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center pt-16 px-4 bg-black/75 backdrop-blur-xs animate-fade-in-up"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className="bg-[#111A13] rounded-2xl w-full max-w-2xl shadow-2xl border-2 border-[#1E2E21] overflow-hidden flex flex-col max-h-[80vh] text-[#F1F5F2]">
         {/* Search Header */}
         <div className="p-4 border-b-2 border-[#1E2E21] bg-[#16241A] flex items-center gap-3">

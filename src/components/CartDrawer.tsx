@@ -41,7 +41,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onCheckoutComplete,
 }) => {
   const [currentStep, setCurrentStep] = useState<'cart' | 'payment'>('cart');
-  const [deliveryAddress, setDeliveryAddress] = useState('Alex Miller - North Field Gate 2, Kansas City MO');
+  const [deliveryAddress, setDeliveryAddress] = useState('');
   const [recipientPhone, setRecipientPhone] = useState(DEFAULT_RECEIPT_PHONE);
   const [recipientEmail, setRecipientEmail] = useState(DEFAULT_RECEIPT_EMAIL);
   const [orderPlaced, setOrderPlaced] = useState(false);
@@ -70,6 +70,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [couponCode, setCouponCode] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discount: number } | null>(null);
   const [couponError, setCouponError] = useState('');
+  const [addressError, setAddressError] = useState('');
 
   // Auto-Detect Location states
   const [isDetectingLocation, setIsDetectingLocation] = useState(false);
@@ -150,6 +151,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   const handleProceedToPayment = () => {
     if (cartItems.length === 0) return;
+    if (deliveryAddress.trim().length < 10) {
+      setAddressError('Enter your full delivery address (house/plot, village, district, PIN).');
+      return;
+    }
+    setAddressError('');
     setCurrentStep('payment');
   };
 
@@ -345,7 +351,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   Order Confirmed & Receipt Sent!
                 </h3>
                 <p className="text-xs text-[#9CAFA0] max-w-xs mx-auto font-medium mt-1">
-                  Thank you, Alex. <strong>{newOrder.orderNumber}</strong> has been confirmed. Official tax receipt automatically dispatched to <strong>{newOrder.recipientEmail || DEFAULT_RECEIPT_EMAIL}</strong> & <strong>{newOrder.recipientPhone || FORMATTED_DEFAULT_PHONE}</strong>.
+                  Thank you. <strong>{newOrder.orderNumber}</strong> has been confirmed. Official tax receipt automatically dispatched to <strong>{newOrder.recipientEmail || DEFAULT_RECEIPT_EMAIL}</strong> & <strong>{newOrder.recipientPhone || FORMATTED_DEFAULT_PHONE}</strong>.
                 </p>
               </div>
 
@@ -746,17 +752,26 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     <input
                       type="text"
                       value={deliveryAddress}
+                      aria-invalid={!!addressError}
+                      aria-describedby={addressError ? 'address-error' : undefined}
                       onChange={(e) => {
+                        setAddressError('');
                         setDeliveryAddress(e.target.value);
                         if (detectedLocationInfo) setDetectedLocationInfo(null);
                       }}
-                      placeholder="e.g. North Field Gate 2, Plot #409, Kansas City MO"
+                      placeholder="House or plot no., village, district, PIN code"
                       className="w-full text-xs bg-[#111A13] border-2 border-[#1E2E21] rounded-lg p-2.5 text-[#F1F5F2] font-semibold outline-none focus:border-[#84CC16] pr-8"
                     />
                     <span aria-hidden="true" className="material-symbols-outlined absolute right-2.5 top-2.5 text-[#9CAFA0] text-[18px] pointer-events-none">
                       edit_location
                     </span>
                   </div>
+
+                  {addressError && (
+                    <p id="address-error" role="alert" className="text-[11px] text-[#F87171] font-medium">
+                      {addressError}
+                    </p>
+                  )}
 
                   {/* Location Success Badge */}
                   {detectedLocationInfo && (

@@ -22,8 +22,7 @@ interface AuthModalProps {
 
 type AuthTab = 'google' | 'email' | 'phone' | 'register';
 
-const DEFAULT_AVATAR =
-  'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=250';
+const DEFAULT_AVATAR = '';
 
 export const AuthModal: React.FC<AuthModalProps> = ({
   isOpen,
@@ -51,7 +50,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [regEmail, setRegEmail] = useState(defaultEmail);
   const [regPassword, setRegPassword] = useState('');
   const [regPhone, setRegPhone] = useState(defaultPhone);
-  const [regFarmName, setRegFarmName] = useState('Miller Organic Field Station');
+  const [regFarmName, setRegFarmName] = useState('');
   const [regCropType, setRegCropType] = useState('Corn & Soybeans');
 
   // Status
@@ -475,7 +474,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    placeholder="farmer@farmin.ag"
+                    placeholder="Your email address"
                     className="w-full bg-[#0B110D] border-2 border-[#1E2E21] focus:border-[#84CC16] rounded-xl px-3.5 py-2.5 pl-10 text-xs text-[#F1F5F2] outline-none"
                   />
                 </div>
@@ -559,7 +558,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         type="tel"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
-                        placeholder="9391216686"
+                        placeholder="10-digit mobile number"
                         maxLength={10}
                         className="w-full bg-[#0B110D] border-2 border-[#1E2E21] focus:border-[#84CC16] rounded-xl px-3.5 py-2.5 pl-12 text-xs text-[#F1F5F2] outline-none"
                       />
@@ -664,7 +663,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     value={regEmail}
                     onChange={(e) => setRegEmail(e.target.value)}
                     required
-                    placeholder="farmer@farmin.ag"
+                    placeholder="Your email address"
                     className="w-full px-3 py-2 bg-[#0B110D] border-2 border-[#1E2E21] focus:border-[#84CC16] rounded-xl text-xs text-[#F1F5F2] outline-none"
                   />
                 </div>
@@ -692,7 +691,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     type="tel"
                     value={regPhone}
                     onChange={(e) => setRegPhone(e.target.value)}
-                    placeholder="9391216686"
+                    placeholder="10-digit mobile number"
                     className="w-full px-3 py-2 bg-[#0B110D] border-2 border-[#1E2E21] focus:border-[#84CC16] rounded-xl text-xs text-[#F1F5F2] outline-none"
                   />
                 </div>
@@ -750,8 +749,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
           {/* Quick Disclaimer */}
           <div className="pt-2 border-t border-[#1E2E21] text-center text-[10px] text-[#9CAFA0]">
-            <span>Need login assistance? Call Agronomy Hotline: </span>
-            <strong className="text-[#84CC16]">1800-419-AGRO</strong>
+            <span>Need login assistance? Call us: </span>
+            <a href="tel:+919391216686" className="font-bold text-[#84CC16] underline underline-offset-2">+91 93912 16686</a>
           </div>
         </div>
       </div>
