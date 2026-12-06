@@ -15,8 +15,7 @@ export interface FarmerProfileRow {
   updated_at?: string;
 }
 
-const DEFAULT_AVATAR =
-  'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=250';
+const DEFAULT_AVATAR = '';
 
 export function rowToUserProfile(row: Partial<FarmerProfileRow>, isLoggedIn = true): UserProfile {
   return {

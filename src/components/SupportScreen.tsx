@@ -86,7 +86,7 @@ export const SupportScreen: React.FC<SupportScreenProps> = ({
           <div className="flex flex-col sm:flex-row gap-3 mt-2">
             <a
               className="flex items-center justify-center gap-2 bg-[#84CC16] text-[#0B110D] font-['Space_Grotesk',sans-serif] text-xs uppercase tracking-wider font-extrabold h-12 rounded-lg px-6 hover:bg-[#99E321] border-2 border-[#84CC16] transition-colors active:scale-95 shadow-sm"
-              href="tel:9391216686"
+              href="tel:+919391216686"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-[18px] fill font-bold">
                 phone_in_talk
@@ -166,7 +166,7 @@ export const SupportScreen: React.FC<SupportScreenProps> = ({
                   required
                   aria-invalid={!!errors.name}
                   aria-describedby={errors.name ? "name-error" : undefined}
-                  placeholder="e.g. Alex Miller"
+                  placeholder="Your full name"
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
@@ -186,7 +186,7 @@ export const SupportScreen: React.FC<SupportScreenProps> = ({
                   required
                   aria-invalid={!!errors.email}
                   aria-describedby={errors.email ? "email-error" : undefined}
-                  placeholder="alex@farmcorp.com"
+                  placeholder="Your email address"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
@@ -240,7 +240,7 @@ export const SupportScreen: React.FC<SupportScreenProps> = ({
                 <input
                   className="bg-[#16241A] border-2 border-[#1E2E21] text-[#F1F5F2] font-['Plus_Jakarta_Sans',sans-serif] text-sm font-bold px-3 py-2 rounded-lg h-11 transition-colors outline-none focus:border-[#84CC16]"
                   id="acreage"
-                  placeholder="e.g. 50 Acres"
+                  placeholder="Acres you farm"
                   type="text"
                   value={acreage}
                   onChange={(e) => setAcreage(e.target.value)}
@@ -334,11 +334,6 @@ export const SupportScreen: React.FC<SupportScreenProps> = ({
           </div>
         </section>
       </div>
-    <p className="text-center text-xs text-[#9CAFA0]">
-        <a href="/terms" className="underline underline-offset-2 hover:text-[#84CC16]">Terms &amp; Conditions</a>
-        <span aria-hidden="true"> · </span>
-        <a href="/privacy" className="underline underline-offset-2 hover:text-[#84CC16]">Privacy Policy</a>
-      </p>
     </main>
   );
 };

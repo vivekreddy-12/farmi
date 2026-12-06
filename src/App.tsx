@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Analytics } from '@vercel/analytics/react';
+import { Footer } from './components/Footer';
 import ConsentBanner from './components/ConsentBanner';
 import { trackEvent } from './utils/analytics';
 import { getConsent, setConsent, ConsentChoice } from './utils/consent';
@@ -93,12 +94,51 @@ export default function App() {
   // Toast Feedback State
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const showToast = (msg: string) => {
+  const [toastKind, setToastKind] = useState<'success' | 'error'>('success');
+  const showToast = (msg: string, kind: 'success' | 'error' = 'success') => {
+    setToastKind(kind);
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3500);
+    setTimeout(() => setToastMessage(null), kind === 'error' ? 6000 : 3500);
   };
 
-  // Sync session and orders with Supabase on mount
+  // Keep the browser tab title in sync with the visible screen.
+  useEffect(() => {
+    const titles: Record<string, string> = {
+      home: 'farmin | Fertilizer Store, Crop Guides & Agronomy Support',
+      knowledge: 'Crop Knowledge Hub | farmin',
+      products: 'Fertilizers & Products | farmin',
+      support: 'Agronomy Support | farmin',
+    };
+    document.title = titles[currentScreen] || titles.home;
+  }, [currentScreen]);
+
+  // Escape closes the top-most open dialog (every modal can be dismissed from the keyboard).
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (selectedOrder) return setSelectedOrder(null);
+      if (selectedProduct) return setSelectedProduct(null);
+      if (selectedCropGuide) return setSelectedCropGuide(null);
+      if (isSearchModalOpen) return setIsSearchModalOpen(false);
+      if (isCartOpen) return setIsCartOpen(false);
+      if (isAuthModalOpen) return setIsAuthModalOpen(false);
+      if (isAccountModalOpen) return setIsAccountModalOpen(false);
+      if (isLiveChatOpen) return setIsLiveChatOpen(false);
+      if (isLocationModalOpen) return setIsLocationModalOpen(false);
+      if (isCropCareModalOpen) return setIsCropCareModalOpen(false);
+      if (isSoilScanOpen) return setIsSoilScanOpen(false);
+      if (isAppGuidesOpen) return setIsAppGuidesOpen(false);
+      if (isVideoTutorialsOpen) return setIsVideoTutorialsOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    selectedOrder, selectedProduct, selectedCropGuide, isSearchModalOpen, isCartOpen, isAuthModalOpen,
+    isAccountModalOpen, isLiveChatOpen, isLocationModalOpen, isCropCareModalOpen, isSoilScanOpen,
+    isAppGuidesOpen, isVideoTutorialsOpen,
+  ]);
+
+  // Restore the Supabase session on load and keep it in sync.
   useEffect(() => {
     async function initSupabaseSession() {
       if (!isSupabaseConfigured) return;
@@ -121,7 +161,7 @@ export default function App() {
               phone: meta.phone || '',
               farmName: meta.farm_name || 'My Farmstead',
               location: 'Select Location',
-              avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=250',
+              avatar: '',
               isLoggedIn: true,
               memberSince: 'October 2026',
               kisanId: `FARMIN-${session.user.id.slice(0, 4).toUpperCase()}`,
@@ -190,10 +230,11 @@ export default function App() {
   const handleUpdateUser = async (updated: UserProfile) => {
     setCurrentUser(updated);
     if (isSupabaseConfigured && updated.id && updated.id !== 'guest') {
-      await saveFarmerProfile(updated);
-      showToast('Grower profile synced to Supabase Cloud');
+      const saved = await saveFarmerProfile(updated);
+      if (saved) showToast('Profile saved to your account.');
+      else showToast("We couldn't save your profile to your account. Please try again.", 'error');
     } else {
-      showToast('Grower profile updated locally');
+      showToast('Profile updated on this device only. Sign in to keep it.');
     }
   };
 
@@ -250,15 +291,20 @@ export default function App() {
     setCartItems([]);
 
     if (isSupabaseConfigured && currentUser.isLoggedIn && currentUser.id !== 'guest') {
-      await saveFarmerOrder(newOrder, currentUser.id);
-      showToast(`Order ${newOrder.orderNumber} saved to Supabase! Receipt sent.`);
+      const saved = await saveFarmerOrder(newOrder, currentUser.id);
+      if (saved) showToast(`Order ${newOrder.orderNumber} placed and saved to your account.`);
+      else
+        showToast(
+          `Order ${newOrder.orderNumber} placed, but we couldn't save it to your account. Please note the order number.`,
+          'error'
+        );
     } else {
-      showToast(`Order ${newOrder.orderNumber} placed! Receipt sent to ${currentUser.email || 'farmer'}`);
+      showToast(`Order ${newOrder.orderNumber} placed. Sign in to keep your order history.`);
     }
   };
 
   const handleBookConsultation = (booking: Omit<ConsultationBooking, 'id' | 'status'>) => {
-    showToast(`Consultation scheduled for ${booking.fullName}!`);
+    showToast(`Thanks ${booking.fullName.split(' ')[0]}, your consultation request was submitted.`);
   };
 
   const handleOrderSpecificProduct = (productName: string) => {
@@ -277,17 +323,35 @@ export default function App() {
 
   const totalCartCount = cartItems.reduce((acc, curr) => acc + curr.quantity, 0);
 
+  const consentBanner =
+    consent === null ? (
+      <ConsentBanner
+        onChoose={(choice) => {
+          setConsent(choice);
+          setConsent_(choice);
+        }}
+      />
+    ) : null;
+
   // Gate: unauthenticated visitors land on the dedicated login page first,
   // unless they explicitly choose to browse as a guest.
   if (!currentUser.isLoggedIn && !guestBypass) {
     return (
-      <LoginScreen
-        onLoginSuccess={handleLoginSuccess}
-        onContinueAsGuest={() => setGuestBypass(true)}
-        defaultEmail=""
-      />
+      <>
+        <LoginScreen
+          onLoginSuccess={handleLoginSuccess}
+          onContinueAsGuest={() => setGuestBypass(true)}
+          defaultEmail=""
+        />
+        {consentBanner}
+      </>
     );
   }
+
+  const navigateTo = (screen: ScreenType) => {
+    setCurrentScreen(screen);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
     <div className="min-h-screen relative bg-[#0B110D] text-[#F1F5F2] font-['Plus_Jakarta_Sans',sans-serif] flex flex-col selection:bg-[#84CC16] selection:text-[#0B110D]">
@@ -307,35 +371,39 @@ export default function App() {
 
       {/* Global Toast Feedback */}
       {toastMessage && (
-        <div className="fixed top-20 right-4 z-50 animate-bounce bg-[#16241A] border-2 border-[#84CC16] text-[#F1F5F2] px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs font-semibold backdrop-blur-md">
-          <span className="w-2 h-2 rounded-full bg-[#84CC16] animate-ping" />
+        <div
+          role={toastKind === 'error' ? 'alert' : 'status'}
+          aria-live={toastKind === 'error' ? 'assertive' : 'polite'}
+          className={`fixed top-20 right-4 left-4 sm:left-auto sm:max-w-sm z-50 bg-[#16241A] border-2 ${
+            toastKind === 'error' ? 'border-[#F87171]' : 'border-[#84CC16]'
+          } text-[#F1F5F2] px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs font-semibold backdrop-blur-md`}
+        >
+          <span className={`w-2 h-2 shrink-0 rounded-full ${toastKind === 'error' ? 'bg-[#F87171]' : 'bg-[#84CC16] animate-ping'}`} />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Top Application Bar */}
       <TopAppBar
-        currentLocation={currentLocation}
-        onOpenLocationModal={() => setIsLocationModalOpen(true)}
-        onOpenLiveChat={() => setIsLiveChatOpen(true)}
+        currentScreen={currentScreen}
+        onNavigate={navigateTo}
         onOpenSearch={() => setIsSearchModalOpen(true)}
         onOpenCart={() => setIsCartOpen(true)}
-        cartItemCount={totalCartCount}
+        onOpenSoilScan={() => setIsSoilScanOpen(true)}
+        cartItemsCount={totalCartCount}
         user={currentUser}
-        onOpenLoginModal={() => setIsAuthModalOpen(true)}
-        onOpenAccountModal={() => setIsAccountModalOpen(true)}
+        onOpenLogin={() => setIsAuthModalOpen(true)}
+        onOpenAccount={() => setIsAccountModalOpen(true)}
       />
 
       {/* Main Content Area */}
       <main className="flex-grow z-10 pb-28 pt-20 px-3 sm:px-6 max-w-7xl mx-auto w-full">
         {currentScreen === 'home' && (
           <HomeScreen
-            cropGuides={cropGuides}
-            products={products}
+            featuredProducts={products}
             recentOrders={recentOrders}
             currentLocation={currentLocation}
-            onSelectCropGuide={(guide) => setSelectedCropGuide(guide)}
-            onOrderCropFertilizer={handleOrderSpecificProduct}
+            onChangeLocation={() => setIsLocationModalOpen(true)}
             onOrderFertilizer={() => setCurrentScreen('products')}
             onOpenCropCare={() => setIsCropCareModalOpen(true)}
             onOpenSoilScan={() => setIsSoilScanOpen(true)}
@@ -383,42 +451,38 @@ export default function App() {
         )}
       </main>
 
+      <Footer />
+
       {/* Mobile Bottom Navigation */}
       <BottomNavBar
         currentScreen={currentScreen}
-        onNavigate={(s) => {
-          setCurrentScreen(s);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
+        onNavigate={navigateTo}
+        cartItemsCount={totalCartCount}
+        user={currentUser}
+        onOpenLogin={() => setIsAuthModalOpen(true)}
+        onOpenAccount={() => setIsAccountModalOpen(true)}
       />
 
       {/* Modals & Drawers */}
       <CropGuideModal
-        cropGuide={selectedCropGuide}
-        isOpen={Boolean(selectedCropGuide)}
+        guide={selectedCropGuide}
         onClose={() => setSelectedCropGuide(null)}
-        onOrderFertilizer={(cropName) => {
+        products={products}
+        onOrderRecommended={(productName) => {
           setSelectedCropGuide(null);
-          handleOrderSpecificProduct(cropName);
+          handleOrderSpecificProduct(productName);
         }}
       />
 
       <ProductDetailsModal
         product={selectedProduct}
-        isOpen={Boolean(selectedProduct)}
         onClose={() => setSelectedProduct(null)}
         onAddToCart={(p, qty) => handleAddToCart(p, qty)}
       />
 
       <OrderDetailsModal
         order={selectedOrder}
-        isOpen={Boolean(selectedOrder)}
         onClose={() => setSelectedOrder(null)}
-        onReorder={(order) => {
-          order.items.forEach((item) => handleAddToCart(item.product, item.quantity));
-          setSelectedOrder(null);
-          setIsCartOpen(true);
-        }}
       />
 
       <CartDrawer
@@ -433,7 +497,7 @@ export default function App() {
       <LiveChatModal
         isOpen={isLiveChatOpen}
         onClose={() => setIsLiveChatOpen(false)}
-        onOrderRecommended={(pName) => {
+        onOrderProduct={(pName) => {
           setIsLiveChatOpen(false);
           handleOrderSpecificProduct(pName);
         }}
@@ -442,7 +506,6 @@ export default function App() {
       <LocationModal
         isOpen={isLocationModalOpen}
         onClose={() => setIsLocationModalOpen(false)}
-        locations={FARM_LOCATIONS}
         currentLocation={currentLocation}
         onSelectLocation={(loc) => {
           setCurrentLocation(loc);
@@ -453,6 +516,11 @@ export default function App() {
       <CropCareModal
         isOpen={isCropCareModalOpen}
         onClose={() => setIsCropCareModalOpen(false)}
+        products={products}
+        onOpenSoilScan={() => {
+          setIsCropCareModalOpen(false);
+          setIsSoilScanOpen(true);
+        }}
         onOrderProduct={(pName) => {
           setIsCropCareModalOpen(false);
           handleOrderSpecificProduct(pName);
@@ -515,14 +583,7 @@ export default function App() {
 
       {/* Vercel Web Analytics: loads only after the visitor accepts */}
       {consent === 'accepted' && <Analytics />}
-      {consent === null && (
-        <ConsentBanner
-          onChoose={(choice) => {
-            setConsent(choice);
-            setConsent_(choice);
-          }}
-        />
-      )}
+      {consentBanner}
     </div>
   );
 }

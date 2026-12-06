@@ -18,7 +18,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
   onOpenAccount,
 }) => {
   return (
-    <nav className="md:hidden fixed bottom-0 w-full z-50 bg-[#111A13]/95 backdrop-blur-md border-t-2 border-[#1E2E21] pb-safe">
+    <nav className="lg:hidden fixed bottom-0 w-full z-50 bg-[#111A13]/95 backdrop-blur-md border-t-2 border-[#1E2E21] pb-safe">
       <div className="flex justify-around items-center h-16 w-full px-2">
         {/* Home */}
         <button

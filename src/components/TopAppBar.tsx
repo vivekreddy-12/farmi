@@ -28,11 +28,16 @@ export const TopAppBar: React.FC<TopAppBarProps> = ({
   return (
     <>
       {/* Desktop Header */}
-      <header className="w-full top-0 sticky bg-[#111A13]/95 backdrop-blur-md z-40 hidden md:flex border-b-2 border-[#1E2E21]">
+      <header className="w-full top-0 sticky bg-[#111A13]/95 backdrop-blur-md z-40 hidden lg:flex border-b-2 border-[#1E2E21]">
         <div className="flex justify-between items-center px-6 h-16 w-full max-w-7xl mx-auto">
-          <div 
-            className="flex items-center gap-3.5 cursor-pointer select-none group"
-            onClick={() => onNavigate('home')}
+          <a
+            href="/"
+            aria-label="farmin home"
+            className="flex items-center gap-3.5 min-w-0 select-none group"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('home');
+            }}
           >
             <div className="w-10 h-10 rounded-lg overflow-hidden border-2 border-[#84CC16]/60 shrink-0">
               <img decoding="async"
@@ -50,9 +55,9 @@ export const TopAppBar: React.FC<TopAppBarProps> = ({
                 Agronomy & Yield System
               </span>
             </div>
-          </div>
+          </a>
 
-          <nav className="hidden md:flex gap-1.5 items-center">
+          <nav className="hidden lg:flex gap-1.5 items-center">
             <button
               onClick={() => onNavigate('home')}
               className={`font-['Plus_Jakarta_Sans',sans-serif] text-xs uppercase tracking-wider font-extrabold px-4 py-2 rounded-lg transition-all active:scale-95 flex items-center gap-2 border-2 ${
@@ -204,11 +209,16 @@ export const TopAppBar: React.FC<TopAppBarProps> = ({
       </header>
 
       {/* Mobile TopAppBar */}
-      <header className="w-full top-0 sticky bg-[#111A13]/95 backdrop-blur-md z-40 md:hidden flex justify-between items-center px-4 h-16 border-b-2 border-[#1E2E21]">
-        <div 
-          className="flex items-center gap-2.5 cursor-pointer"
-          onClick={() => onNavigate('home')}
-        >
+      <header className="w-full top-0 sticky bg-[#111A13]/95 backdrop-blur-md z-40 lg:hidden flex justify-between items-center px-3 h-16 border-b-2 gap-2 border-[#1E2E21]">
+        <a
+            href="/"
+            aria-label="farmin home"
+            className="flex items-center gap-2.5 min-w-0"
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('home');
+            }}
+          >
           <div className="w-8 h-8 rounded-lg overflow-hidden border-2 border-[#84CC16]/60 shrink-0">
             <img decoding="async"
               className="w-full h-full object-cover"
@@ -220,9 +230,9 @@ export const TopAppBar: React.FC<TopAppBarProps> = ({
           <span className="font-['Space_Grotesk',sans-serif] text-xl font-extrabold text-[#F1F5F2] tracking-tight flex items-center gap-1 lowercase">
             farmin<span className="w-1.5 h-1.5 rounded-full bg-[#84CC16] animate-pulse"></span>
           </span>
-        </div>
+        </a>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 shrink-0">
           {onOpenSoilScan && (
             <button
               onClick={onOpenSoilScan}
@@ -231,7 +241,7 @@ export const TopAppBar: React.FC<TopAppBarProps> = ({
               title="Scan Soil Sample"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-[18px]">camera</span>
-              <span>Scan</span>
+              <span className="hidden min-[400px]:inline">Scan</span>
             </button>
           )}
 
@@ -279,7 +289,7 @@ export const TopAppBar: React.FC<TopAppBarProps> = ({
               className="h-9 px-2.5 rounded-lg border-2 border-[#84CC16] bg-[#16241A] text-[#84CC16] text-xs font-bold font-['Space_Grotesk',sans-serif] flex items-center gap-1 active:scale-95 transition-transform shrink-0"
             >
               <span aria-hidden="true" className="material-symbols-outlined text-[16px]">login</span>
-              <span>Login</span>
+              <span className="hidden min-[400px]:inline">Login</span>
             </button>
           )}
         </div>

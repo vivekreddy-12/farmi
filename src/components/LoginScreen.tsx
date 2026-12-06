@@ -21,8 +21,7 @@ interface LoginScreenProps {
 type Mode = 'email' | 'phone';
 type AuthIntent = 'signin' | 'signup';
 
-const AVATAR =
-  'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=250';
+const AVATAR = '';
 
 export const LoginScreen: React.FC<LoginScreenProps> = ({
   onLoginSuccess,
@@ -45,7 +44,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const [cropType, setCropType] = useState('Corn & Wheat');
 
   // Phone fields
-  const [phone, setPhone] = useState('9391216686');
+  const [phone, setPhone] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [otpCode, setOtpCode] = useState('');
 
@@ -248,29 +247,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
       <div className="absolute inset-0 bg-radial from-[#84CC16]/5 via-transparent to-transparent pointer-events-none" />
 
       <div className="w-full max-w-md bg-[#111A13] border-2 border-[#1E2E21] rounded-2xl shadow-2xl p-6 sm:p-8 flex flex-col gap-5 z-10 relative">
-        {/* Supabase Status Banner */}
-        {isSupabaseConfigured ? (
-          <div className="px-3 py-1.5 bg-[#84CC16]/10 border border-[#84CC16]/30 rounded-xl flex items-center justify-between text-[11px] text-[#84CC16]">
-            <span className="flex items-center gap-1.5 font-bold">
-              <span className="w-2 h-2 rounded-full bg-[#84CC16] animate-pulse" />
-              Supabase Cloud Database Connected
-            </span>
-            <span className="font-mono text-[9px] uppercase tracking-wider bg-[#84CC16]/20 px-1.5 py-0.5 rounded">
-              Live
-            </span>
-          </div>
-        ) : (
-          <div className="px-3 py-2 bg-amber-500/10 border border-amber-500/30 rounded-xl text-[11px] text-amber-300 flex flex-col gap-0.5">
-            <span className="font-bold flex items-center gap-1">
-              <span aria-hidden="true" className="material-symbols-outlined text-[14px]">info</span>
-              Supabase Keys Pending in Vercel
-            </span>
-            <span className="text-[10px] text-amber-200/80">
-              Add VITE_SUPABASE_URL &amp; VITE_SUPABASE_ANON_KEY to save data to the cloud.
-            </span>
-          </div>
-        )}
-
         {/* Brand Header */}
         <div className="flex flex-col items-center text-center gap-2">
           <div className="w-14 h-14 rounded-2xl bg-[#0B110D] border-2 border-[#84CC16] flex items-center justify-center text-[#84CC16] shadow-lg shadow-[#84CC16]/10">
@@ -453,7 +429,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  placeholder="farmer@farmin.ag"
+                  placeholder="Your email address"
                   className={inputClass}
                 />
               </div>

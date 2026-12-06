@@ -142,8 +142,7 @@ AGRONOMY SUPPORT & SEED CERTIFICATION
 All fertilizers and crop enhancers in this shipment are 100% lab certified for active NPK ratios and soil safety standards.
 
 Need help with soil application or timing?
-Call Agronomy Helpline: 1800-419-AGRO (Toll Free)
-Email Support: support@farmin.ag
+Call or WhatsApp: ${FORMATTED_DEFAULT_PHONE}
 
 Warm regards,
 The farmin Agro Team
@@ -247,7 +246,7 @@ export function generateReceiptEmailHtml(order: Order, email: string = DEFAULT_R
       </div>
 
       <p style="font-size: 12px; color: #6b7280; text-align: center; margin: 0;">
-        farmin Agro Solutions • Support: 1800-419-AGRO • <a href="mailto:support@farmin.ag" style="color: #15803d; text-decoration: none;">support@farmin.ag</a>
+        farmin • Support: <a href="tel:+919391216686" style="color: #15803d; text-decoration: none;">${FORMATTED_DEFAULT_PHONE}</a>
       </p>
     </div>
   </div>
